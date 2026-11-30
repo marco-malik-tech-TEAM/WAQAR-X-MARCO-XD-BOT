@@ -8,12 +8,12 @@
  *
  * The identity is fixed when a number is PAIRED, so after this update the number has to be linked again once.
  *
- *   BOT_BROWSER=android   (default)  Android companion   -> view-once works
- *   BOT_BROWSER=ubuntu               Ubuntu / Chrome     -> old behaviour (use it only if pairing as Android is refused)
+ *   BOT_BROWSER=android              Android companion   -> view-once works
+ *   BOT_BROWSER=ubuntu   (default)    Ubuntu / Chrome     -> old behaviour (use it only if pairing as Android is refused)
  *   BOT_BROWSER=macos                macOS / Chrome
  */
 function pickBrowser(Browsers) {
-  const mode = String(process.env.BOT_BROWSER || "android").trim().toLowerCase();
+  const mode = String(process.env.BOT_BROWSER || "ubuntu").trim().toLowerCase();
   const B = Browsers || {};
   const call = (fn, arg) => { try { const r = fn(arg); return Array.isArray(r) && r.length >= 2 ? r : null; } catch (_) { return null; } };
 

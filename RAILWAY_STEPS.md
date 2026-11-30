@@ -71,7 +71,7 @@ Each session needs about 150-250 MB RAM, so choose your Railway plan accordingly
 
 ## 8) View-once (.vv) and re-pairing
 WhatsApp only sends view-once media to a linked device that looks like an ANDROID phone. The bot now links itself as
-Android by default (see `utils/browserIdentity.js`). A number that was paired BEFORE this update must be removed in
+Ubuntu/Chrome by default for the most compatible phone-number pairing (see `utils/browserIdentity.js`). Set `BOT_BROWSER=android` only if Android companion identity is required. A number that was paired BEFORE this update must be removed in
 WhatsApp -> Linked devices and paired again once. If pairing as Android is ever refused, add the variable
 `BOT_BROWSER=ubuntu` (view-once will not work with it).
 

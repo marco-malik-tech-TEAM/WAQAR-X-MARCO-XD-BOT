@@ -192,8 +192,16 @@ async function startBot() {
       _0x1b5cbb["ev"]["on"]("groups.update", (_u) => (_u || []).forEach((_x) => _x && _x.id && _cache.delete(_x.id)));
       _0x1b5cbb["ev"]["on"]("group-participants.update", (_u) => _u && _cache.delete(_u.id));
     })();
+    // WhatsApp sends restartRequired (515) immediately after pairing. Queue credential
+    // writes so the reconnect always reads the newly-linked creds from disk.
+    let _0xcredsSaveQueue = Promise.resolve();
     ((activeSock = _0x1b5cbb),
-      _0x1b5cbb["ev"]["on"]("creds.update", _0x40020d),
+      _0x1b5cbb["ev"]["on"]("creds.update", (_0xupdate) => {
+        _0xcredsSaveQueue = _0xcredsSaveQueue
+          .then(() => _0x40020d(_0xupdate))
+          .catch((_0xerr) => logger["error"]("[auth] Failed to save credentials: " + _0xerr["message"]));
+        return _0xcredsSaveQueue;
+      }),
       _0x1b5cbb["ev"]["on"]("creds.update", async () => {
         try {
           const _0x596b63 = require("./utils/settingsStore"),
@@ -255,6 +263,12 @@ async function startBot() {
         }
         if (_0x4e7d10 === "close") {
           const _0x286bb9 = _0x544eee?.["error"]?.["output"]?.["statusCode"];
+          // 515 is WhatsApp's normal post-pairing restart signal. Do not let the
+          // close handler race the pending creds.update write.
+          if (_0x286bb9 === DisconnectReason["restartRequired"] || _0x286bb9 === 515) {
+            try { await _0xcredsSaveQueue; } catch {}
+            logger["info"]("[pairing] Credentials saved; reconnecting after WhatsApp restart request.");
+          }
           if (_0x286bb9 === DisconnectReason["loggedOut"]) {
             (heartbeat["setState"]("logged_out"), releaseLock());
             try {
